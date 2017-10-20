@@ -100,6 +100,9 @@ class ModelTests(TestCase):
         self.assertEquals(repr(d), "Discount(coupon=<Coupon: Coupon for None% off, once>, subscription=None)")
 
     def test_discount_apply_discount(self):
+        c = Coupon(duration="once", currency="usd")
+        d = Discount(coupon=c)
+        self.assertEquals(d.apply_discount(decimal.Decimal(50.00)), decimal.Decimal(50.00))
         c = Coupon(amount_off=decimal.Decimal(50.00), duration="once", currency="usd")
         d = Discount(coupon=c)
         self.assertEquals(d.apply_discount(decimal.Decimal(50.00)), decimal.Decimal(0.00))

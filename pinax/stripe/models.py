@@ -297,6 +297,7 @@ class Discount(models.Model):
             return decimal.Decimal(amount - self.coupon.amount_off)
         elif self.coupon.percent_off:
             return decimal.Decimal("{:.2f}".format(amount - (decimal.Decimal(self.coupon.percent_off) / 100 * amount)))
+        return amount
 
 
 class Subscription(StripeObject):

@@ -163,18 +163,17 @@ def sync_subscription_from_stripe_data(customer, subscription):
     )
     sub = utils.update_with_defaults(sub, defaults, created)
     if subscription.get("discount", None):
-        start = utils.convert_tstamp(subscription["discount"]["start"])
-        end = utils.convert_tstamp(subscription["discount"]["end"]) if subscription["discount"]["end"] else None
-        coupon = sync_coupon_from_stripe_data(subscription["discount"]["coupon"], stripe_account=customer.stripe_account)
-        try:
-            discount = models.Discount.objects.get(subscription=sub)
-        except models.Discount.DoesNotExist:
-            models.Discount.objects.create(subscription=sub, coupon=coupon, start=start, end=end)
-        else:
-            discount.coupon = coupon
-            discount.start = start
-            discount.end = end
-            discount.save()
+        defaults = {
+            "start": utils.convert_tstamp(subscription["discount"]["start"]),
+            "end": utils.convert_tstamp(subscription["discount"]["end"]) if subscription["discount"]["end"] else None,
+            "coupon": sync_coupon_from_stripe_data(subscription["discount"]["coupon"], stripe_account=customer.stripe_account),
+        }
+
+        obj, created = models.Discount.objects.get_or_create(
+            subscription=sub,
+            defaults=defaults
+        )
+        utils.update_with_defaults(obj, defaults, created)
     return sub
 
 

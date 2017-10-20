@@ -214,6 +214,24 @@ class ChargesTests(TestCase):
         self.assertTrue(SyncMock.called)
 
 
+class CouponsTests(TestCase):
+
+    def test_purge_local(self):
+        Coupon.objects.create(stripe_id="100OFF", percent_off=decimal.Decimal(100.00))
+        self.assertTrue(Coupon.objects.filter(stripe_id="100OFF").exists())
+        coupons.purge_local({"id": "100OFF"})
+        self.assertFalse(Coupon.objects.filter(stripe_id="100OFF").exists())
+
+    def test_purge_local_with_account(self):
+        account = Account.objects.create(stripe_id="acc_XXX")
+        Coupon.objects.create(stripe_id="100OFF", percent_off=decimal.Decimal(100.00), stripe_account=account)
+        self.assertTrue(Coupon.objects.filter(stripe_id="100OFF").exists())
+        coupons.purge_local({"id": "100OFF"})
+        self.assertTrue(Coupon.objects.filter(stripe_id="100OFF").exists())
+        coupons.purge_local({"id": "100OFF"}, stripe_account=account)
+        self.assertFalse(Coupon.objects.filter(stripe_id="100OFF").exists())
+
+
 class CustomersTests(TestCase):
 
     def setUp(self):

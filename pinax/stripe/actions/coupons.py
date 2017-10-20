@@ -43,3 +43,8 @@ def sync_coupon_from_stripe_data(coupon, stripe_account=None):
         )
         utils.update_with_defaults(obj, defaults, created)
         return obj
+
+
+def purge_local(coupon, stripe_account=None):
+    return models.Coupon.objects.filter(
+        stripe_id=coupon["id"], stripe_account=stripe_account).delete()
