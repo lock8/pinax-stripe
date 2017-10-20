@@ -15,6 +15,7 @@ from ..models import (
     Charge,
     Coupon,
     Customer,
+    Discount,
     Event,
     EventProcessingException,
     Invoice,
@@ -93,6 +94,22 @@ class ModelTests(TestCase):
     def test_invoice_status_not_paid(self):
         self.assertEquals(Invoice(paid=False).status, "Open")
 
+    def test_discount_repr(self):
+        c = Coupon()
+        d = Discount(coupon=c)
+        self.assertEquals(repr(d), "Discount(coupon=<Coupon: Coupon for None% off, once>, subscription=None)")
+
+    def test_discount_apply_discount(self):
+        c = Coupon(amount_off=decimal.Decimal(50.00), duration="once", currency="usd")
+        d = Discount(coupon=c)
+        self.assertEquals(d.apply_discount(decimal.Decimal(50.00)), decimal.Decimal(0.00))
+        c = Coupon(percent_off=decimal.Decimal(50.00), duration="once", currency="usd")
+        d.coupon = c
+        self.assertEquals(d.apply_discount(decimal.Decimal(100.00)), decimal.Decimal(50.00))
+        c = Coupon(percent_off=decimal.Decimal(50.00), duration="repeating", currency="usd")
+        d.end = timezone.now() - datetime.timedelta(days=1)
+        self.assertEquals(d.apply_discount(decimal.Decimal(100.00)), decimal.Decimal(100.00))
+
     def test_subscription_repr(self):
         s = Subscription()
         self.assertEquals(repr(s), "Subscription(pk=None, customer=None, plan=None, status='', stripe_id='')")
@@ -110,6 +127,14 @@ class ModelTests(TestCase):
     def test_subscription_total_amount(self):
         sub = Subscription(plan=Plan(name="Pro Plan", amount=decimal.Decimal("100")), quantity=2)
         self.assertEquals(sub.total_amount, decimal.Decimal("200"))
+
+    @patch("pinax.stripe.models.Discount.apply_discount")
+    def test_subscription_total_amount_discount(self, ApplyDiscountMock):
+        c = Coupon(amount_off=decimal.Decimal(50.00), duration="once", currency="usd")
+        sub = Subscription(plan=Plan(name="Pro Plan", amount=decimal.Decimal("100")), quantity=2)
+        Discount(coupon=c, subscription=sub)
+        sub.total_amount()
+        self.assertTrue(ApplyDiscountMock.called)
 
     def test_subscription_plan_display(self):
         sub = Subscription(plan=Plan(name="Pro Plan"))
