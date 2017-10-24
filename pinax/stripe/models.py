@@ -27,7 +27,6 @@ class StripeObject(models.Model):
 
 class AccountRelatedStripeObject(StripeObject):
 
-    stripe_id = models.CharField(max_length=191)
     stripe_account = models.ForeignKey(
         "pinax_stripe.Account",
         on_delete=models.CASCADE,
@@ -38,7 +37,6 @@ class AccountRelatedStripeObject(StripeObject):
 
     class Meta:
         abstract = True
-        unique_together = ("stripe_id", "stripe_account")
 
 
 @python_2_unicode_compatible
@@ -69,7 +67,21 @@ class Plan(AccountRelatedStripeObject):
 
 
 @python_2_unicode_compatible
-class Coupon(AccountRelatedStripeObject):
+class Coupon(models.Model):
+    stripe_id = models.CharField(max_length=191)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    stripe_account = models.ForeignKey(
+        "pinax_stripe.Account",
+        on_delete=models.CASCADE,
+        null=True,
+        default=None,
+        blank=True,
+    )
+
+    class Meta:
+        unique_together = ("stripe_id", "stripe_account")
+
     DURATION_CHOICES = (
         ("forever", "forever"),
         ("once", "once"),
@@ -94,6 +106,21 @@ class Coupon(AccountRelatedStripeObject):
             description = "{}{}".format(CURRENCY_SYMBOLS.get(self.currency, ""), self.amount_off)
 
         return "Coupon for {}, {}".format(description, self.duration)
+
+    def __repr__(self):
+        return ("Coupon(pk={!r}, valid={!r}, amount_off={!r}, percent_off={!r}, currency={!r}, "
+                "duration={!r}, livemode={!r}, max_redemptions={!r}, times_redeemed={!r}, stripe_id={!r})".format(
+                    self.pk,
+                    self.valid,
+                    self.amount_off,
+                    self.percent_off,
+                    str(self.currency),
+                    self.duration,
+                    self.livemode,
+                    self.max_redemptions,
+                    self.times_redeemed,
+                    str(self.stripe_id),
+                ))
 
 
 @python_2_unicode_compatible

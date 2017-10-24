@@ -1027,11 +1027,13 @@ class SyncsTests(TestCase):
             "times_redeemed": 1,
             "valid": True
         }
-        coupons.sync_coupon_from_stripe_data(coupon)
+        cs1 = coupons.sync_coupon_from_stripe_data(coupon)
         c1 = Coupon.objects.get(stripe_id=coupon["id"], stripe_account=None)
+        self.assertEquals(c1, cs1)
         self.assertEquals(c1.percent_off, decimal.Decimal(35.00))
-        coupons.sync_coupon_from_stripe_data(coupon, stripe_account=account)
+        cs2 = coupons.sync_coupon_from_stripe_data(coupon, stripe_account=account)
         c2 = Coupon.objects.get(stripe_id=coupon["id"], stripe_account=account)
+        self.assertEquals(c2, cs2)
         self.assertEquals(c2.percent_off, decimal.Decimal(35.00))
         self.assertFalse(c1 == c2)
 

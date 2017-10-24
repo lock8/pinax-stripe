@@ -73,6 +73,10 @@ class ModelTests(TestCase):
         i = InvoiceItem(plan=p)
         self.assertEquals(i.plan_display(), "My Plan")
 
+    def test_coupon_repr(self):
+        c = Coupon(id="test", percent_off=25, duration="repeating", duration_in_months=3,)
+        self.assertEquals(repr(c), "Coupon(pk='test', valid=False, amount_off=None, percent_off=25, currency='usd', duration='repeating', livemode=False, max_redemptions=None, times_redeemed=None, stripe_id='')")
+
     def test_coupon_percent(self):
         c = Coupon(percent_off=25, duration="repeating", duration_in_months=3)
         self.assertEquals(str(c), "Coupon for 25% off, repeating")
@@ -97,7 +101,7 @@ class ModelTests(TestCase):
     def test_discount_repr(self):
         c = Coupon()
         d = Discount(coupon=c)
-        self.assertEquals(repr(d), "Discount(coupon=<Coupon: Coupon for None% off, once>, subscription=None)")
+        self.assertEquals(repr(d), "Discount(coupon=Coupon(pk=None, valid=False, amount_off=None, percent_off=None, currency='usd', duration='once', livemode=False, max_redemptions=None, times_redeemed=None, stripe_id=''), subscription=None)")
 
     def test_discount_apply_discount(self):
         c = Coupon(duration="once", currency="usd")
