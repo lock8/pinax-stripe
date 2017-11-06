@@ -28,7 +28,7 @@ from ..models import (
 
 def _str(obj):
     if sys.version_info < (3, 0):
-        return str(obj).decode("utf-8")
+        return unicode(obj)
     else:
         return str(obj)
 
