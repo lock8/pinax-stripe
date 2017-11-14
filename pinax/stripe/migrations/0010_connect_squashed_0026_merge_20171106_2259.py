@@ -10,10 +10,12 @@ import django.utils.timezone
 import jsonfield.fields
 
 
-# Functions from the following migrations need manual copying.
-# Move them and any dependencies into this file, then update the
-# RunPython operations to refer to the local versions:
-# pinax.stripe.migrations.0017_user-account-account
+def delete_user_accounts(apps, schema_editor):
+    UserAccount = apps.get_model("pinax_stripe", "UserAccount")
+    UserAccount.objects.all().delete()
+    Customer = apps.get_model("pinax_stripe", "Customer")
+    Customer.objects.all().delete()
+
 
 class Migration(migrations.Migration):
 
@@ -262,7 +264,7 @@ class Migration(migrations.Migration):
             field=models.ForeignKey(blank=True, default=None, null=True, on_delete=django.db.models.deletion.CASCADE, to='pinax_stripe.Account'),
         ),
         migrations.RunPython(
-            code=pinax.stripe.migrations.0017_user-account-account.delete_user_accounts,
+            code=delete_user_accounts,
             reverse_code=django.db.migrations.operations.special.RunPython.noop,
         ),
         migrations.AddField(
