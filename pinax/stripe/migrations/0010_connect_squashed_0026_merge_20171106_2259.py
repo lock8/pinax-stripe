@@ -131,11 +131,6 @@ class Migration(migrations.Migration):
             field=models.TextField(blank=True, null=True),
         ),
         migrations.AddField(
-            model_name='customer',
-            name='stripe_account',
-            field=models.CharField(blank=True, max_length=255, null=True),
-        ),
-        migrations.AddField(
             model_name='transfer',
             name='amount_reversed',
             field=models.DecimalField(blank=True, decimal_places=2, max_digits=9, null=True),
@@ -231,30 +226,6 @@ class Migration(migrations.Migration):
         migrations.AlterUniqueTogether(
             name='useraccount',
             unique_together=set([('user', 'customer')]),
-        ),
-        migrations.RemoveField(
-            model_name='customer',
-            name='stripe_account',
-        ),
-        migrations.AddField(
-            model_name='customer',
-            name='stripe_account',
-            field=models.ForeignKey(blank=True, default=None, null=True, on_delete=django.db.models.deletion.CASCADE, to='pinax_stripe.Account'),
-        ),
-        migrations.AddField(
-            model_name='event',
-            name='stripe_account',
-            field=models.ForeignKey(blank=True, default=None, null=True, on_delete=django.db.models.deletion.CASCADE, to='pinax_stripe.Account'),
-        ),
-        migrations.AddField(
-            model_name='plan',
-            name='stripe_account',
-            field=models.ForeignKey(blank=True, default=None, null=True, on_delete=django.db.models.deletion.CASCADE, to='pinax_stripe.Account'),
-        ),
-        migrations.AddField(
-            model_name='transfer',
-            name='stripe_account',
-            field=models.ForeignKey(blank=True, default=None, null=True, on_delete=django.db.models.deletion.CASCADE, to='pinax_stripe.Account'),
         ),
         migrations.AddField(
             model_name='useraccount',
@@ -353,22 +324,6 @@ class Migration(migrations.Migration):
             model_name='account',
             name='authorized',
             field=models.BooleanField(default=True),
-        ),
-        migrations.RemoveField(
-            model_name='customer',
-            name='stripe_account',
-        ),
-        migrations.RemoveField(
-            model_name='event',
-            name='stripe_account',
-        ),
-        migrations.RemoveField(
-            model_name='plan',
-            name='stripe_account',
-        ),
-        migrations.RemoveField(
-            model_name='transfer',
-            name='stripe_account',
         ),
         migrations.AddField(
             model_name='customer',
