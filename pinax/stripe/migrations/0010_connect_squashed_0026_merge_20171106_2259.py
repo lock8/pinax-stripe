@@ -76,7 +76,7 @@ class Migration(migrations.Migration):
                 ('verification_due_by', models.DateTimeField(blank=True, null=True)),
                 ('verification_timestamp', models.DateTimeField(blank=True, null=True)),
                 ('verification_fields_needed', jsonfield.fields.JSONField(null=True)),
-                ('user', models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
+                ('user', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='stripe_accounts', to=settings.AUTH_USER_MODEL)),
             ],
             options={
                 'abstract': False,
@@ -223,10 +223,6 @@ class Migration(migrations.Migration):
             name='users',
             field=models.ManyToManyField(related_name='customers', related_query_name='customers', through='pinax_stripe.UserAccount', to=settings.AUTH_USER_MODEL),
         ),
-        migrations.AlterUniqueTogether(
-            name='useraccount',
-            unique_together=set([('user', 'customer')]),
-        ),
         migrations.AddField(
             model_name='useraccount',
             name='account',
@@ -346,11 +342,6 @@ class Migration(migrations.Migration):
             field=models.ForeignKey(blank=True, default=None, null=True, on_delete=django.db.models.deletion.CASCADE, to='pinax_stripe.Account'),
         ),
         migrations.AlterField(
-            model_name='account',
-            name='user',
-            field=models.ForeignKey(null=True, on_delete=django.db.models.deletion.CASCADE, related_name='stripe_accounts', to=settings.AUTH_USER_MODEL),
-        ),
-        migrations.AlterField(
             model_name='customer',
             name='account_balance',
             field=models.DecimalField(blank=True, decimal_places=2, max_digits=9, null=True),
@@ -359,10 +350,5 @@ class Migration(migrations.Migration):
             model_name='customer',
             name='user',
             field=models.OneToOneField(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL),
-        ),
-        migrations.AlterField(
-            model_name='account',
-            name='user',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='stripe_accounts', to=settings.AUTH_USER_MODEL),
         ),
     ]
