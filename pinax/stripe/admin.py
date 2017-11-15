@@ -436,13 +436,15 @@ admin.site.register(
     raw_id_fields=["user"],
     list_display=[
         "display_name",
-        "stripe_id",
         "type",
         "country",
         "payouts_enabled",
         "charges_enabled"
+        "stripe_id",
+        "created_at",
     ],
     search_fields=[
+        "display_name",
         "stripe_id",
     ]
 )
