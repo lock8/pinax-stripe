@@ -647,6 +647,18 @@ class AccountWebhookTest(TestCase):
         self.account.refresh_from_db()
         self.assertFalse(self.account.authorized)
 
+    def test_process_deauthorize_without_account_in_payload(self):
+        data = {"data": {"object": {"id": "evt_001"}}}
+        event = Event.objects.create(
+            kind=AccountApplicationDeauthorizeWebhook.name,
+            webhook_message=data,
+        )
+        AccountApplicationDeauthorizeWebhook(event).process()
+        self.assertTrue(event.valid)
+        self.assertTrue(event.processed)
+        self.account.refresh_from_db()
+        self.assertTrue(self.account.authorized)
+
     @patch("stripe.Event.retrieve")
     def test_process_deauthorize_fake_response(self, RetrieveMock):
         data = {"data": {"object": {"id": "evt_001"}},

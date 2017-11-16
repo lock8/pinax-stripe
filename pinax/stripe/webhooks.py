@@ -158,7 +158,13 @@ class AccountApplicationDeauthorizeWebhook(Webhook):
          - In case no exception has been caught, then, most likely, the event has been forged
            to make you believe the account has been disabled despite it is still functioning.
         """
-        stripe_account_id = self.event.webhook_message["account"]
+        try:
+            stripe_account_id = self.event.webhook_message["account"]
+        except KeyError:
+            self.stripe_account = None
+            self.event.valid = True
+            self.event.validated_message = self.event.webhook_message
+            return
         self.stripe_account = models.Account.objects.filter(stripe_id=stripe_account_id).first()
         try:
             stripe.Event.retrieve(
