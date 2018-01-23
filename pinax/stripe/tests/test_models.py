@@ -126,6 +126,8 @@ class ModelTests(TestCase):
     def test_customer_saved_without_users_str(self):
         c = Customer.objects.create()
         self.assertEqual(str(c), "No User(s)")
+        c.stripe_id = "cu_XXX"
+        self.assertEqual(str(c), "No User(s) (cu_XXX)")
 
     def test_connected_customer_str_and_repr(self):
         User = get_user_model()
